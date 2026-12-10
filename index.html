@@ -274,7 +274,7 @@ dialog#doodleNote{width:min(96vw,345px);padding:10px}
 </svg></div><p>Happy birthday, Ires! I pray that you’ll grow 5 cm taller today. Amen.</p><p class="signature">Ryan</p></div></details></div>
 <section class="friend-letters" id="friendLetters" aria-label="Birthday letters from friends" hidden></section>
 </div></section>
-<section class="ires-bookmark-tray" aria-labelledby="bookmark-title"><div class="ires-bookmark-inner"><img class="ires-bookmark-picture" alt="Bookmark with Ires’s own doodle" loading="lazy" src="bookmark.svg"><div><p class="bookmark-label">A small birthday keepsake</p><h2 id="bookmark-title">Tuck this into a book</h2><p>A printable bookmark with your drawing on it. Save a copy if you like.</p><a class="ires-bookmark-save" href="bookmark.svg" download="ires-birthday-bookmark.svg">Save the bookmark</a></div></div></section><footer class="credit">Art and pins by Ires.</footer>
+<section class="ires-bookmark-tray" aria-labelledby="bookmark-title"><div class="ires-bookmark-inner"><div class="ires-bookmark-art"><img class="ires-bookmark-picture" alt="Bookmark with Ires’s own doodle" loading="lazy" src="bookmark.svg"><svg class="ires-bookmark-peek" viewBox="335 284 318 475" role="img" aria-label="Blue doodle drawn by Ires peeking from behind the bookmark"><image href="./ires-blue-doodle.png" x="0" y="0" width="1080" height="1080"/></svg></div><div><p class="bookmark-label">A small birthday keepsake</p><h2 id="bookmark-title">Tuck this into a book</h2><p>A printable bookmark with your drawing on it. Save a copy if you like.</p><a class="ires-bookmark-save" href="bookmark.svg" download="ires-birthday-bookmark.svg">Save the bookmark</a></div></div></section><footer class="credit">Art and pins by Ires.</footer>
 </main>
 <dialog id="originalSketch" class="sketch-original" aria-labelledby="originalSketchTitle">
   <header class="sketch-original-header">
@@ -513,6 +513,12 @@ details.addEventListener('toggle',()=>{
 @media(prefers-reduced-motion:reduce){.friend-envelope details[open] .friend-paper-peek .peek-sticker{animation:none;transform:none}.friend-envelope details[open] .friend-paper-peek .peek-spark{animation:none;opacity:1;stroke-dashoffset:0}}
 
 .friend-envelope .seal-stage:not(.has-seal) .seal-stamp{opacity:0}
+
+
+.ires-bookmark-art{position:relative;isolation:isolate;min-width:0;display:grid;justify-items:end;padding-left:clamp(1rem,3vw,2rem)}
+.ires-bookmark-art .ires-bookmark-picture{position:relative;z-index:2}
+.ires-bookmark-peek{position:absolute;top:53%;left:calc(max(clamp(1rem,3vw,2rem),100% - 120px) - clamp(1.1rem,3.1vw,1.96rem) + clamp(4px,1.1vw,7px));width:clamp(1.85rem,5.2vw,3.35rem);height:auto;aspect-ratio:318/475;transform:translateY(-37%) rotate(10deg) scaleX(-1);overflow:visible;pointer-events:none;z-index:1}
+
 </style><style id="selected-birthday-edition">/* v47 */
 
 :root{--ink:#46283f;--accent:#92345e;--green:#326455;--paper:#fffaf0}
