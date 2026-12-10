@@ -517,13 +517,14 @@ details.addEventListener('toggle',()=>{
 .friend-envelope .friend-paper-peek{width:4.85rem;height:3.05rem;right:.55rem;top:-2.3rem}
 .friend-envelope .friend-paper-peek img{display:block;float:none;width:auto;height:2.86rem;max-width:100%;margin:.06rem auto 0;padding:0;border:0;background:none;object-fit:contain;filter:drop-shadow(0 0 1px #fffaf1) drop-shadow(0 1px 1px #62486838)}
 .friend-envelope .friend-paper-peek .friend-peek-deco{position:absolute;inset:0;pointer-events:none}
-.friend-envelope details[open] .friend-paper-peek .peek-sticker,.friend-envelope details[open] .friend-paper-peek .peek-hands{animation:friend-peek-paper .87s .37s steps(9,end) both}
+.friend-envelope details[open] .friend-paper-peek .peek-sticker{animation:friend-peek-paper .87s .37s steps(9,end) both}
+.friend-envelope details[open] .friend-peek-spark-small{animation-delay:1.02s}
 @keyframes friend-peek-paper{0%{transform:translateY(52px)}76%{transform:translateY(-2px)}100%{transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){.friend-envelope details[open] .friend-paper-peek .peek-sticker,.friend-envelope details[open] .friend-paper-peek .peek-hands{animation:none;transform:none}.friend-envelope details[open] .friend-paper-peek .peek-spark{animation:none;opacity:1;stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.friend-envelope details[open] .friend-paper-peek .peek-sticker{animation:none;transform:none}.friend-envelope details[open] .friend-paper-peek .peek-spark{animation:none;opacity:1;stroke-dashoffset:0}}
 </style>
 <template id="friendPeekDecoTemplate"><svg class="friend-peek-deco" viewBox="0 0 100 63" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-  <g transform="translate(-13 20)"><path class="peek-hands" d="M42 39q1-4 4-3t3 4m29 0q0-4 3-4t4 4" fill="none" stroke="#573749" stroke-width="1.4" stroke-linecap="round"/></g>
   <g transform="translate(-8 4)"><path class="peek-spark" pathLength="1" d="M28 5Q29 12 36 13Q29 14 28 21Q27 14 20 13Q27 12 28 5Z" fill="none" stroke="#a1476f" stroke-width="1.4" stroke-linejoin="round"/></g>
+  <g transform="translate(66 13) scale(.63)"><path class="peek-spark friend-peek-spark-small" pathLength="1" d="M28 5Q29 12 36 13Q29 14 28 21Q27 14 20 13Q27 12 28 5Z" fill="none" stroke="#a1476f" stroke-width="1.4" stroke-linejoin="round"/></g>
 </svg></template>
 <template id="seraPeekTemplate"></template>
 <template id="lunePeekTemplate">
