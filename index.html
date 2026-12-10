@@ -274,7 +274,7 @@ dialog#doodleNote{width:min(96vw,345px);padding:10px}
 </svg></div><p>Happy birthday, Ires! I pray that you’ll grow 5 cm taller today. Amen.</p><p class="signature">Ryan</p></div></details></div>
 <section class="friend-letters" id="friendLetters" aria-label="Birthday letters from friends" hidden></section>
 </div></section>
-<section class="ires-bookmark-tray" aria-labelledby="bookmark-title"><div class="ires-bookmark-inner"><div class="ires-bookmark-art"><img class="ires-bookmark-picture" alt="Bookmark with Ires’s own doodle" loading="lazy" src="bookmark.svg"><svg class="ires-bookmark-peek" viewBox="335 284 318 475" role="img" aria-label="Blue doodle drawn by Ires peeking from behind the bookmark"><image href="./ires-blue-doodle.png" x="0" y="0" width="1080" height="1080"/></svg></div><div><p class="bookmark-label">A small birthday keepsake</p><h2 id="bookmark-title">Tuck this into a book</h2><p>A printable bookmark with your drawing on it. Save a copy if you like.</p><a class="ires-bookmark-save" href="bookmark.svg" download="ires-birthday-bookmark.svg">Save the bookmark</a></div></div></section><footer class="credit">Art and pins by Ires.</footer>
+<section class="ires-bookmark-tray" aria-labelledby="bookmark-title"><div class="ires-bookmark-inner"><div class="ires-bookmark-art"><img class="ires-bookmark-picture" alt="Bookmark with Ires’s own doodle" loading="lazy" src="bookmark.svg"><button type="button" class="ires-bookmark-peek" aria-label="Peek out from behind the bookmark" aria-pressed="false"><svg viewBox="335 284 318 475" aria-hidden="true" focusable="false"><image href="./ires-blue-doodle.png" x="0" y="0" width="1080" height="1080"/></svg></button></div><div><p class="bookmark-label">A small birthday keepsake</p><h2 id="bookmark-title">Tuck this into a book</h2><p>A printable bookmark with your drawing on it. Save a copy if you like.</p><a class="ires-bookmark-save" href="bookmark.svg" download="ires-birthday-bookmark.svg">Save the bookmark</a> <button type="button" class="bookmark-flip" aria-pressed="false">Flip bookmark</button></div></div></section><footer class="credit">Art and pins by Ires.</footer>
 </main>
 <dialog id="originalSketch" class="sketch-original" aria-labelledby="originalSketchTitle">
   <header class="sketch-original-header">
@@ -306,9 +306,9 @@ dialog#doodleNote{width:min(96vw,345px);padding:10px}
   <div class="pencil-tray" role="group" aria-label="Pencil colors">
     <button type="button" class="pencil-color" aria-pressed="true" data-pencil="plum" style="--pencil:#73465f">Plum</button>
     <button type="button" class="pencil-color" aria-pressed="false" data-pencil="rose" style="--pencil:#a34c6b">Rose</button>
-    <button type="button" class="pencil-color" aria-pressed="false" data-pencil="moss" style="--pencil:#466b56">Moss</button>
+    <button type="button" class="pencil-color" aria-pressed="false" data-pencil="moss" style="--pencil:#466b56">Moss</button><button type="button" class="pencil-color desk-eraser" aria-label="Eraser" title="Eraser" aria-pressed="false" data-pencil="eraser"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3.8 10.9 6.8-6.8a1.4 1.4 0 0 1 2 0l4 4a1.4 1.4 0 0 1 0 2l-5.7 5.7H8.1l-4.3-3a1.4 1.4 0 0 1 0-1.9Z"/><path d="m7.8 7.1 6 6M10.8 15.8h6.5"/></svg></button>
   </div>
-  <canvas class="draw-note-pad" width="1200" height="760" aria-label="Blank paper for a private freehand doodle"></canvas>
+  <div class="guide-control"><button type="button" class="guide-toggle" aria-pressed="false">Dot paper</button></div><div class="guide-paper"><canvas class="draw-note-pad" width="1200" height="760" aria-label="Blank paper for a private freehand doodle"></canvas></div>
   <div class="draw-note-actions"><button type="button" class="sketch-zoom undo-note" disabled>Undo stroke</button><button type="button" class="sketch-zoom clear-note" disabled>Clear paper</button><button type="button" class="sketch-zoom save-doodle" disabled>Prepare PNG</button><a class="save-postcard save-doodle-file" download="Doodle-from-Ires-table.png" hidden>Save my doodle</a></div><p class="draw-note-save-status keepsake-status" role="status"></p>
 </dialog>
 <script>(()=>{const p=document.querySelector('.pinned'),caption=document.querySelector('.pin-caption'),buttons=[...document.querySelectorAll('.pin')],replay=document.querySelector('.draw-replay'),motion=matchMedia('(prefers-reduced-motion: reduce)'),scene=document.querySelector('.doodle-board');
@@ -441,18 +441,18 @@ zoom.addEventListener('click',()=>{if(zoom.getAttribute('aria-pressed')==='true'
 if(!ctx||typeof dlg.showModal!=='function')return;
 const sync=()=>{open.hidden=source.hidden;};new MutationObserver(sync).observe(source,{attributes:true,attributeFilter:['hidden']});sync();
 let strokes=[], active=null, pointer=null, receipt=null, edit=0;
-const colors={plum:'#73465f',rose:'#a34c6b',moss:'#466b56'};
+const colors={plum:'#73465f',rose:'#a34c6b',moss:'#466b56',eraser:'erase'};
 let pencil='plum';const swatches=[...dlg.querySelectorAll('.pencil-color')];
 for(const swatch of swatches)swatch.addEventListener('click',()=>{pencil=swatch.dataset.pencil;for(const b of swatches)b.setAttribute('aria-pressed',String(b===swatch));});
 function showButtons(){undo.disabled=!strokes.length;clear.disabled=!strokes.length;save.disabled=!strokes.length;msg.textContent='';edit++;if(receipt)URL.revokeObjectURL(receipt);receipt=null;link.hidden=true;link.removeAttribute('href');}
 function pos(e){const r=pad.getBoundingClientRect();return [(e.clientX-r.left)/r.width*pad.width,(e.clientY-r.top)/r.height*pad.height];}
-function ink(a,b,color){ctx.strokeStyle=color;ctx.lineWidth=6;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0]+(a===b?.05:0),b[1]);ctx.stroke();}
+function ink(a,b,color){ctx.save();ctx.globalCompositeOperation=color==='erase'?'destination-out':'source-over';ctx.strokeStyle=color==='erase'?'#000':color;ctx.lineWidth=color==='erase'?32:6;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0]+(a===b?.05:0),b[1]);ctx.stroke();ctx.restore();}
 function print(){ctx.clearRect(0,0,pad.width,pad.height);for(const st of strokes){let prev=st.points[0];for(const p of st.points){ink(prev,p,st.color);prev=p;}}showButtons();}
 function finish(e){if(!active||(e&&e.pointerId!==pointer))return;strokes.push(active);active=null;pointer=null;showButtons();}
 pad.addEventListener('pointerdown',e=>{if(active||e.button!==0||strokes.length>=500)return;pad.setPointerCapture(e.pointerId);pointer=e.pointerId;const p=pos(e);active={points:[p],color:colors[pencil]};if(receipt){URL.revokeObjectURL(receipt);receipt=null;link.hidden=true;link.removeAttribute('href');msg.textContent='';}edit++;save.disabled=true;ink(p,p,active.color);});
 pad.addEventListener('pointermove',e=>{if(!active||e.pointerId!==pointer||active.points.length>=4000)return;const p=pos(e);ink(active.points.at(-1),p,active.color);active.points.push(p);});
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(ev,finish);
-undo.addEventListener('click',()=>{finish();strokes.pop();print();});clear.addEventListener('click',()=>{finish();strokes=[];print();});
+dlg.querySelector('.guide-toggle').addEventListener('click',showButtons);undo.addEventListener('click',()=>{finish();strokes.pop();print();});clear.addEventListener('click',()=>{finish();strokes=[];print();});
 save.addEventListener('click',()=>{
   finish();if(!strokes.length)return;
   try{
@@ -460,7 +460,7 @@ save.addEventListener('click',()=>{
     ink.fillStyle='#fff8ec';ink.fillRect(0,0,1320,940);
     ink.strokeStyle='#cda3b7';ink.lineWidth=3;ink.strokeRect(30,28,1260,884);
     ink.fillStyle='#6c4057';ink.font='700 22px system-ui, sans-serif';ink.fillText('A DOODLE FROM IRES’S TABLE',60,79);
-    ink.fillStyle='#e0cbd4';for(let y=130;y<855;y+=27){for(let x=73;x<1248;x+=27){ink.fillRect(x,y,2,2);}}
+    ink.fillStyle='#e0cbd4';if(dlg.querySelector('.guide-toggle').getAttribute('aria-pressed')==='true') for(let y=130;y<855;y+=27){for(let x=73;x<1248;x+=27){ink.fillRect(x,y,2,2);}}
     ink.drawImage(pad,60,108);
     const revision=edit;save.disabled=true;msg.textContent='Preparing your PNG…';
     sheet.toBlob(blob=>{if(revision!==edit)return;save.disabled=false;if(!blob){msg.textContent='Couldn’t make the PNG here. Your doodle is still on the paper.';return;}if(receipt)URL.revokeObjectURL(receipt);receipt=URL.createObjectURL(blob);link.href=receipt;link.hidden=false;msg.textContent='Your PNG is ready to save.';},'image/png');
@@ -734,4 +734,35 @@ function update(){document.querySelectorAll('.envelope .envelope-body').forEach(
 const pieces=[...body.querySelectorAll(':scope > p, :scope > .friend-message > p, :scope > .friend-wish > p')].filter(p=>p.textContent.trim());if(!heading||!pieces.length)return;
 const b=document.createElement('button');b.type='button';b.className='nook-open';b.textContent='Read on a bigger page';b.addEventListener('click',()=>{trigger=b;b.focus({preventScroll:true});title.textContent=heading;text.replaceChildren();pieces.forEach(src=>{const p=document.createElement('p');if(src.classList.contains('signature'))p.className='signature';p.textContent=src.innerText||src.textContent;text.append(p);});dialog.showModal();});body.insertBefore(b,pieces[0].parentNode===body?pieces[0]:pieces[0].parentNode);
 });}dialog.addEventListener('close',()=>{const b=trigger;requestAnimationFrame(()=>b?.focus({preventScroll:true}));});update();if(friend)new MutationObserver(update).observe(friend,{childList:true});})();
-</script></html>
+</script><style>
+.guide-control{margin:.35rem 0}.guide-toggle,.bookmark-flip{min-height:44px;padding:.35rem .7rem;border:1px dashed #a76a8c;border-radius:.55rem;background:#fff4d9;color:#643651;font:700 .82rem system-ui;cursor:pointer}
+.guide-toggle[aria-pressed="true"]{background:#f2daec;border-style:solid}.guide-toggle:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.guide-paper{position:relative}.guide-paper .draw-note-pad{background:#fffaf1}.guide-paper.guide-on::after{content:"";position:absolute;inset:5px;border-radius:6px;background:radial-gradient(circle,#985773 1px,transparent 1.2px) 5px 5px/14px 14px;opacity:.26;pointer-events:none}
+</style><script>
+(()=>{const b=document.querySelector('.guide-toggle'),p=document.querySelector('.guide-paper');b.addEventListener('click',()=>{b.setAttribute('aria-pressed',p.classList.toggle('guide-on'));const save=document.querySelector('.save-doodle-file');const old=save.getAttribute('href');if(old){URL.revokeObjectURL(old);save.removeAttribute('href');save.hidden=true;}document.querySelector('.draw-note-save-status').textContent='';});})();
+</script><style>
+.bookmark-flip{display:inline-flex;align-items:center;margin:.45rem 0 0 .35rem;min-height:44px;padding:.35rem .7rem;border:1px dashed #a76a8c;border-radius:.55rem;background:#fff4d9;color:#643651;font:700 .82rem system-ui;cursor:pointer}
+.bookmark-flip:focus-visible{outline:2px solid currentColor;outline-offset:3px}.bookmark-back-on .ires-bookmark-peek{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){.bookmark-flipping .ires-bookmark-picture{animation:paper-flip .28s ease-out both}@keyframes paper-flip{from{transform:perspective(500px) rotateY(-36deg) rotate(-4deg);opacity:.8}to{transform:rotate(-4deg);opacity:1}}}
+</style><script>
+(()=>{const b=document.querySelector('.bookmark-flip'),tray=b.closest('.ires-bookmark-tray'),img=tray.querySelector('.ires-bookmark-picture'),save=tray.querySelector('.ires-bookmark-save');const alt=img.alt, front=new URL('bookmark.svg',location.href).href, back=new URL('bookmark-back.svg',location.href).href;new Image().src=back;
+b.addEventListener('click',()=>{const other=tray.classList.toggle('bookmark-back-on');b.setAttribute('aria-pressed',other);if(other){tray.classList.remove('peek-out');tray.querySelector('.ires-bookmark-peek').setAttribute('aria-pressed','false');}b.textContent=other?'Show front':'Flip bookmark';img.src=other?back:front;img.alt=other?'Back of the bookmark with Ires’s blue doodle':alt;save.href=other?back:front;save.download=other?'ires-birthday-bookmark-back.svg':'ires-birthday-bookmark.svg';save.textContent=other?'Save the back':'Save the bookmark';tray.classList.remove('bookmark-flipping');void img.offsetWidth;tray.classList.add('bookmark-flipping');});})();
+</script>
+<style>
+button.ires-bookmark-peek{display:block;padding:0;border:0;background:transparent;color:#60385a;cursor:pointer;pointer-events:auto;min-width:0;min-height:0;border-radius:4px;touch-action:manipulation;appearance:none}
+button.ires-bookmark-peek svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+button.ires-bookmark-peek::before{content:"";position:absolute;inset:-5px -10px -5px 0}
+button.ires-bookmark-peek:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.ires-bookmark-tray.peek-out .ires-bookmark-peek{left:calc(max(clamp(1rem,3vw,2rem),100% - 120px) - clamp(1.1rem,3.1vw,1.96rem) - clamp(4px,1.1vw,7px));transform:translateY(-37%) rotate(7deg) scaleX(-1)}
+@media(prefers-reduced-motion:no-preference){.ires-bookmark-peek{transition:left .28s cubic-bezier(.22,.8,.23,1),transform .28s cubic-bezier(.22,.8,.23,1)}}
+.bookmark-back-on button.ires-bookmark-peek{visibility:hidden;pointer-events:none}
+</style><script>
+(()=>{const b=document.querySelector('button.ires-bookmark-peek');if(b)b.addEventListener('click',()=>{const active=b.closest('.ires-bookmark-tray').classList.toggle('peek-out');b.setAttribute('aria-pressed',String(active));});})();
+</script><style>#doodleNote .pencil-color.desk-eraser{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;background:transparent;color:#62495c}#doodleNote .desk-eraser::before,#doodleNote .desk-eraser::after{display:none;content:none}#doodleNote .desk-eraser[aria-pressed="true"]{border-color:currentColor;outline:1px solid currentColor;outline-offset:1px}#doodleNote .desk-eraser:focus-visible{outline:2px solid currentColor;outline-offset:3px}</style><style>
+@media(prefers-reduced-motion:no-preference){
+ .table-invitation .ires-collage-sticker{animation:ires-sticker-settle .46s cubic-bezier(.2,.7,.24,1) .13s both}
+ .table-invitation .place-card::before{animation:ires-tape-settle .33s cubic-bezier(.2,.7,.24,1) .28s both}
+ @keyframes ires-sticker-settle{0%{translate:0 -7px;scale:1.045;opacity:.65}65%{translate:0 1px;scale:.995;opacity:1}100%{translate:0 0;scale:1;opacity:1}}
+ @keyframes ires-tape-settle{0%{translate:0 -4px;opacity:.52}100%{translate:0 0;opacity:1}}
+}
+</style></html>
