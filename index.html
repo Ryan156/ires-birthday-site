@@ -308,7 +308,7 @@ dialog#doodleNote{width:min(96vw,345px);padding:10px}
     <button type="button" class="pencil-color" aria-pressed="false" data-pencil="rose" style="--pencil:#a34c6b">Rose</button>
     <button type="button" class="pencil-color" aria-pressed="false" data-pencil="moss" style="--pencil:#466b56">Moss</button><button type="button" class="pencil-color desk-eraser" aria-label="Eraser" title="Eraser" aria-pressed="false" data-pencil="eraser"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3.8 10.9 6.8-6.8a1.4 1.4 0 0 1 2 0l4 4a1.4 1.4 0 0 1 0 2l-5.7 5.7H8.1l-4.3-3a1.4 1.4 0 0 1 0-1.9Z"/><path d="m7.8 7.1 6 6M10.8 15.8h6.5"/></svg></button>
   </div>
-  <div class="guide-control"><button type="button" class="guide-toggle" aria-pressed="false">Dot paper</button></div><div class="guide-paper"><canvas class="draw-note-pad" width="1200" height="760" aria-label="Blank paper for a private freehand doodle"></canvas></div>
+  <fieldset class="draw-sizes"><legend>Size <span class="draw-size-tool">· Pencil</span></legend><div class="draw-size-choices"><label><input type="radio" name="draw-size" value="small"><span><i aria-hidden="true"></i>Small</span></label><label><input type="radio" name="draw-size" value="medium" checked><span><i aria-hidden="true"></i>Medium</span></label><label><input type="radio" name="draw-size" value="large"><span><i aria-hidden="true"></i>Large</span></label></div></fieldset><div class="guide-control"><button type="button" class="guide-toggle" aria-pressed="false">Dot paper</button></div><div class="guide-paper"><canvas class="draw-note-pad" width="1200" height="760" aria-label="Blank paper for a private freehand doodle"></canvas></div>
   <div class="draw-note-actions"><button type="button" class="sketch-zoom undo-note" disabled>Undo stroke</button><button type="button" class="sketch-zoom clear-note" disabled>Clear paper</button><button type="button" class="sketch-zoom save-doodle" disabled>Prepare PNG</button><a class="save-postcard save-doodle-file" download="Doodle-from-Ires-table.png" hidden>Save my doodle</a></div><p class="draw-note-save-status keepsake-status" role="status"></p>
 </dialog>
 <script>(()=>{const p=document.querySelector('.pinned'),caption=document.querySelector('.pin-caption'),buttons=[...document.querySelectorAll('.pin')],replay=document.querySelector('.draw-replay'),motion=matchMedia('(prefers-reduced-motion: reduce)'),scene=document.querySelector('.doodle-board');
@@ -442,15 +442,15 @@ if(!ctx||typeof dlg.showModal!=='function')return;
 const sync=()=>{open.hidden=source.hidden;};new MutationObserver(sync).observe(source,{attributes:true,attributeFilter:['hidden']});sync();
 let strokes=[], active=null, pointer=null, receipt=null, edit=0;
 const colors={plum:'#73465f',rose:'#a34c6b',moss:'#466b56',eraser:'erase'};
-let pencil='plum';const swatches=[...dlg.querySelectorAll('.pencil-color')];
-for(const swatch of swatches)swatch.addEventListener('click',()=>{pencil=swatch.dataset.pencil;for(const b of swatches)b.setAttribute('aria-pressed',String(b===swatch));});
+const sizeWidths={small:{pencil:3,eraser:16},medium:{pencil:6,eraser:32},large:{pencil:14,eraser:64}};let size='medium';const sizeTool=dlg.querySelector('.draw-size-tool');for(const item of dlg.querySelectorAll('input[name=draw-size]'))item.addEventListener('change',()=>{if(item.checked)size=item.value;});let pencil='plum';const swatches=[...dlg.querySelectorAll('.pencil-color')];
+for(const swatch of swatches)swatch.addEventListener('click',()=>{pencil=swatch.dataset.pencil;sizeTool.textContent=pencil==='eraser'?' · Eraser':' · Pencil';for(const b of swatches)b.setAttribute('aria-pressed',String(b===swatch));});
 function showButtons(){undo.disabled=!strokes.length;clear.disabled=!strokes.length;save.disabled=!strokes.length;msg.textContent='';edit++;if(receipt)URL.revokeObjectURL(receipt);receipt=null;link.hidden=true;link.removeAttribute('href');}
 function pos(e){const r=pad.getBoundingClientRect();return [(e.clientX-r.left)/r.width*pad.width,(e.clientY-r.top)/r.height*pad.height];}
-function ink(a,b,color){ctx.save();ctx.globalCompositeOperation=color==='erase'?'destination-out':'source-over';ctx.strokeStyle=color==='erase'?'#000':color;ctx.lineWidth=color==='erase'?32:6;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0]+(a===b?.05:0),b[1]);ctx.stroke();ctx.restore();}
-function print(){ctx.clearRect(0,0,pad.width,pad.height);for(const st of strokes){let prev=st.points[0];for(const p of st.points){ink(prev,p,st.color);prev=p;}}showButtons();}
+function ink(a,b,color,width){ctx.save();ctx.globalCompositeOperation=color==='erase'?'destination-out':'source-over';ctx.strokeStyle=color==='erase'?'#000':color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0]+(a===b?.05:0),b[1]);ctx.stroke();ctx.restore();}
+function print(){ctx.clearRect(0,0,pad.width,pad.height);for(const st of strokes){let prev=st.points[0];for(const p of st.points){ink(prev,p,st.color,st.width);prev=p;}}showButtons();}
 function finish(e){if(!active||(e&&e.pointerId!==pointer))return;strokes.push(active);active=null;pointer=null;showButtons();}
-pad.addEventListener('pointerdown',e=>{if(active||e.button!==0||strokes.length>=500)return;pad.setPointerCapture(e.pointerId);pointer=e.pointerId;const p=pos(e);active={points:[p],color:colors[pencil]};if(receipt){URL.revokeObjectURL(receipt);receipt=null;link.hidden=true;link.removeAttribute('href');msg.textContent='';}edit++;save.disabled=true;ink(p,p,active.color);});
-pad.addEventListener('pointermove',e=>{if(!active||e.pointerId!==pointer||active.points.length>=4000)return;const p=pos(e);ink(active.points.at(-1),p,active.color);active.points.push(p);});
+pad.addEventListener('pointerdown',e=>{if(active||e.button!==0||strokes.length>=500)return;pad.setPointerCapture(e.pointerId);pointer=e.pointerId;const p=pos(e);active={points:[p],color:colors[pencil],width:sizeWidths[size][pencil==='eraser'?'eraser':'pencil']};if(receipt){URL.revokeObjectURL(receipt);receipt=null;link.hidden=true;link.removeAttribute('href');msg.textContent='';}edit++;save.disabled=true;ink(p,p,active.color,active.width);});
+pad.addEventListener('pointermove',e=>{if(!active||e.pointerId!==pointer||active.points.length>=4000)return;const p=pos(e);ink(active.points.at(-1),p,active.color,active.width);active.points.push(p);});
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(ev,finish);
 dlg.querySelector('.guide-toggle').addEventListener('click',showButtons);undo.addEventListener('click',()=>{finish();strokes.pop();print();});clear.addEventListener('click',()=>{finish();strokes=[];print();});
 save.addEventListener('click',()=>{
@@ -765,4 +765,17 @@ button.ires-bookmark-peek:focus-visible{outline:2px solid currentColor;outline-o
  @keyframes ires-sticker-settle{0%{translate:0 -7px;scale:1.045;opacity:.65}65%{translate:0 1px;scale:.995;opacity:1}100%{translate:0 0;scale:1;opacity:1}}
  @keyframes ires-tape-settle{0%{translate:0 -4px;opacity:.52}100%{translate:0 0;opacity:1}}
 }
+</style><style>
+.draw-sizes{min-inline-size:0;margin:.55rem 0 .2rem;padding:0;border:0;color:#633858}
+.draw-sizes legend{padding:0;margin:0 0 .23rem;font:750 .8rem system-ui}
+.draw-size-tool{font-weight:550}
+.draw-size-choices{display:flex;flex-wrap:wrap;gap:.32rem}
+.draw-size-choices label{position:relative;cursor:pointer}
+.draw-size-choices input{position:absolute;inline-size:1px;block-size:1px;opacity:0}
+.draw-size-choices span{display:flex;align-items:center;gap:.33rem;box-sizing:border-box;min-height:44px;padding:.34rem .55rem;border:1px solid #b886a8;border-radius:.5rem;background:#fff8e8;color:#59374f;font:700 .76rem system-ui}
+.draw-size-choices input:checked+span{border-color:#80516f;background:#f4e0eb;box-shadow:inset 0 0 0 1px #80516f}
+.draw-size-choices input:focus-visible+span{outline:2px solid #59374f;outline-offset:2px}
+.draw-size-choices i{display:inline-block;width:6px;height:6px;border-radius:100%;background:currentColor}
+.draw-size-choices label:nth-child(2) i{width:9px;height:9px}
+.draw-size-choices label:nth-child(3) i{width:13px;height:13px}
 </style></html>
